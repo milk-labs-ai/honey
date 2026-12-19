@@ -64,7 +64,17 @@ Honey uses a rank-16 attention-only LoRA trained for 40 steps on [FineSwarms-Mat
 
 ## Reference runtime
 
-This repository provides the reference implementation. The packed checkpoint and codec runtime are packaged separately. Install Python 3.12, PyTorch for your device and the packages in `requirements.txt`.
+This repository includes the packed E8 codec and strict streaming CPU loader. Install Python 3.12, PyTorch for your device and the dependencies pinned in the model package. A fresh packed CPU smoke test completed all 52 layers and predicted ` Paris` with logit 17.44.
+
+Packed checkpoint CPU example:
+
+```python
+from mini3.honey_strict_loader import StrictHoney52LLoader
+
+model = StrictHoney52LLoader('/path/to/packed-checkpoint', mode='packed')
+result = model.greedy_generate_batch(['The capital of France is'], max_new_tokens=1)
+print(result['generated_texts'])
+```
 
 For an unpacked checkpoint, run the CPU next-token smoke test:
 
