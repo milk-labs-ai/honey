@@ -62,28 +62,32 @@ Honey uses a rank-16 attention-only LoRA trained for 40 steps on [FineSwarms-Mat
 | Before fine-tuning | 1.5912 |
 | Trained adapter active, before merge and re-quantization | **1.4521** |
 
-## Reference runtime
+The merged, re-quantized release has no reported held-out perplexity here. Exact packing preserves the quantized tensors and does not measure model quality.
 
-This repository includes the packed E8 codec and strict streaming CPU loader. Install Python 3.12, PyTorch for your device and the dependencies pinned in the model package. A fresh packed CPU smoke test completed all 52 layers and predicted ` Paris` with logit 17.44.
+## Packed CPU quickstart
 
-Packed checkpoint CPU example:
+The checkpoint requires the Honey runtime. The upstream configuration still lists a vision architecture, but this release accepts raw text only. The image encoder and projector are absent. Use the custom loader below. The attention adapter is already merged, so leave `swarm_lora.safetensors` unloaded.
 
-```python
-from mini3.honey_strict_loader import StrictHoney52LLoader
+Use Linux x86-64 with Python 3.12, uv, Bash, curl, GNU coreutils and GCC with OpenMP. Run from a writable checkout because the codec builds a shared library in `mini3/`. Allow room for 12.5041 GiB of downloads plus the Python environment and caches.
 
-model = StrictHoney52LLoader('/path/to/packed-checkpoint', mode='packed')
-result = model.greedy_generate_batch(['The capital of France is'], max_new_tokens=1)
-print(result['generated_texts'])
+```bash
+bash setup_packed.sh
+HF_HUB_OFFLINE=1 OMP_NUM_THREADS=4 MKL_NUM_THREADS=4 .venv/bin/python generate_packed.py checkpoint \
+  --prompt 'The capital of France is' --prompt 'The capital of Japan is' \
+  --prompt 'Hello' --max-new-tokens 2
 ```
 
-For an unpacked checkpoint, run the CPU next-token smoke test:
+The setup script creates a fresh environment, uses the PyTorch CPU wheel index for torch, installs the remaining pinned packages, compiles the codec, and verifies 23 files against the manifest at [checkpoint revision 7698363](https://huggingface.co/milk-labs/Honey-30B-Muse-Glimmer-1.5-E8/tree/7698363c2cfba38bbfa19438ca61043409a7cdb6). Keep the checkpoint outside version control.
 
-```sh
-python -m pip install -r requirements.txt
-python mac_m5_mlx/run_muse_e8_swarm.py --ckpt-dir /path/to/checkpoint --streaming --device cpu --prompt 'The capital of France is'
-```
+The last output line contains JSON with generated IDs, decoded continuations, first-step top logits, elapsed seconds and process peak RSS in GiB on Linux. The loader left-pads prompts, greedily emits exactly the requested token count, and recomputes the full prefix through 52 layers per step. It has no KV cache or early EOS stop. This CPU reference path can take minutes per step.
 
-See [format notes](docs/FORMAT.md) and the [research report](docs/muse-glimmer-30b-compression-and-swarm-report.md) for the reference format and rebuild details.
+The 9.9010 GiB figure counts packed matrices and norms assuming they stay resident. The 2.5049 GiB embedding is memory-mapped. Actual RAM use also depends on mapped pages, unpacked layer buffers, activations, sequence length, batch size and the runtime. Neither weight figure establishes a minimum RAM requirement.
+
+### Verified output
+
+On Linux with four CPU cores and a 16 GiB memory limit, the three prompts above had lengths of 6, 6 and 2 tokens. Both steps passed all 52 layers with finite hidden states and logits. The continuations were ` Paris.`, ` Tokyo.` and `, I`. The batch took 828.3 seconds with 11.583 GiB peak process RSS. This short smoke test does not establish throughput or memory needs for longer contexts.
+
+The separate unpacked research scripts require a different checkpoint. See [format notes](docs/FORMAT.md) and the [research report](docs/muse-glimmer-30b-compression-and-swarm-report.md) for the reference format and rebuild details.
 
 ## License and credits
 

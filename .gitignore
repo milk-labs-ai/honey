@@ -8,3 +8,7 @@ checkpoints/
 *.zip
 .cache/
 results/*.jsonl
+
+/checkpoint/
+/mini3/libhoney_e8_pack.so
+/mini3/libhoney_e8_pack.dylib
