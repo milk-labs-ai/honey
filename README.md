@@ -7,7 +7,7 @@ Honey is a text-only build of [Meta Muse-Glimmer-1.5-30B](https://huggingface.co
 - **12.50 GiB** complete packed release on disk
 - **2.31×** compression of the unpacked E8 release (28.84 GiB)
 - **417/417** quantized matrices verified bit-for-bit after packing and unpacking
-- **8.74%** lower held-out FineSwarms-Math perplexity after fine-tuning (1.5912 → 1.4521)
+- **8.74%** lower held-out FineSwarms-Math perplexity with the trained adapter active, before merge and re-quantization (1.5912 → 1.4521)
 
 ## Model
 
@@ -60,7 +60,7 @@ Honey uses a rank-16 attention-only LoRA trained for 40 steps on [FineSwarms-Mat
 | Held-out FineSwarms-Math validation perplexity | Value |
 |---|---:|
 | Before fine-tuning | 1.5912 |
-| After fine-tuning | **1.4521** |
+| Trained adapter active, before merge and re-quantization | **1.4521** |
 
 ## Reference runtime
 
