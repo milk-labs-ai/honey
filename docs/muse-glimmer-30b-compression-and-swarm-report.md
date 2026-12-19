@@ -1,5 +1,7 @@
 # Muse-Glimmer-1.5-30B Compression Hillclimb & Mac M5 Swarm LoRA SFT Report
 
+**Historical experiment.** The memory and concurrency figures below are projections, not measured M5 results. In the final packed format, `mlp_down` and `attn_gate` use 52 bits per 16 values rather than the historical 51-bit candidates.
+
 **Target Model**: `meta-models/Muse-Glimmer-1.5-30B` (pinned commit `4bc2b4050e6e7ea0d989131dbe55d7eb5b1a72aa`, Apache-2.0, `27.855B` text params / `51.88 GiB` text BF16, `55.46 GiB` full BF16).  
 **Target Deployment**: Mac M5 32 GB Unified RAM — **7+ concurrent coding agents at 100k context** (`~13.2 GiB` total RAM with INT4 global KV, leaving `>10.5 GiB` headroom).
 
@@ -9,7 +11,7 @@
 
 All candidates were evaluated on the exact same frozen 17-tensor BF16 probe spanning all 7 text weight families (`mlp_gate_up`, `mlp_down`, `attn_q_o`, `attn_kv`, `attn_gate`, `token_embed`, `lm_head`) and required to beat **Meta's official Asymmetric INT4 (`g=256`, `4.125 bpw`, `13.7186 GiB`)** on **BOTH** full-model output error (`<= 0.122343`) AND sensitive-core error (`attn_q_o + attn_kv + attn_gate + lm_head <= 0.117638`):
 
-| Layer | Approach | Mac M5 RAM (4k ctx) | Probe Err (`<=0.1223`) | Core Err (`<=0.1176`) | Notes |
+| Layer | Approach | Projected M5 RAM (4k ctx) | Probe Err (`<=0.1223`) | Core Err (`<=0.1176`) | Notes |
 | --- | --- | ---: | ---: | ---: | --- |
 | 0 | Meta official Asym INT4 `g=256` (`4.125 bpw`) | `13.7186 GiB` | `0.122343` | `0.117638` | Baseline |
 | 1 | RHT-128 NF11/NF4 + SSD-mmap `token_embed` | `11.5205 GiB` | `0.121993` | `0.105015` | `-2.20 GiB` |
@@ -42,13 +44,16 @@ Trained rank-16 LoRA (`38.34M` trainable params across all `260` attention proje
 | 25 | `0.3755` | `1.4557` | `0.205` |
 | 30 | `0.3742` | `1.4538` | `0.214` |
 | 35 | `0.3735` | `1.4528` | `0.219` |
-| **40 (Final Merged)** | **`0.37303`** | **`1.4521 (-8.74%)`** | **`0.184`** |
+| **40 (Adapter active, before merge)** | **`0.37303`** | **`1.4521 (-8.74%)`** | **`0.184`** |
+
+
+The final loss and perplexity were measured before merging and re-quantization. This run did not re-score the merged checkpoint.
 
 ---
 
 ## 3. Artifacts Delivered
 
 - **Standalone Swarm LoRA Adapter**: `checkpoints/Muse-Glimmer-1.5-30B-swarm-lora/swarm_lora.safetensors` (`73.19 MiB`, SHA-256 `bfd40525da9e6a8e...`).
-- **Merged & Re-quantized Attention Core**: `checkpoints/Muse-Glimmer-1.5-30B-rht512-e8xe8-swarm/merged_attention_e8xe8.safetensors` (zero extra Mac M5 RAM).
+- **Merged & Re-quantized Attention Core**: `checkpoints/Muse-Glimmer-1.5-30B-rht512-e8xe8-swarm/merged_attention_e8xe8.safetensors`.
 - **Reusable Codec & Training Scripts**: `mini3/e8_codec.py`, `mini3/hadamard.py`, `mini3/muse_eval.py`, `scripts/train_muse_swarm_lora.py`, `scripts/prepare_fineswarms_muse_sft.py`.
 - **Self-Contained ZIP Export**: `exports/muse-glimmer-30b-m5-swarm-kit.zip`.
