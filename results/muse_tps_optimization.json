@@ -1,0 +1,101 @@
+{
+  "fwht_exact_rel_diff": 6.0167076298967e-07,
+  "cpu_ms_naive_b1": 213.83,
+  "cpu_ms_act_fwht_b1": 128.9,
+  "cpu_ms_fused_b1": 1.62,
+  "cpu_ms_fused_b7": 5.96,
+  "speedup_act_vs_naive": 1.66,
+  "speedup_fused_vs_naive": 131.9,
+  "roofline": [
+    {
+      "chip": "Mac M5 (153 GB/s)",
+      "config": "Meta INT4 (13.38 GiB), b=1",
+      "batch": 1,
+      "agg_tps_4k": 8.5,
+      "per_agent_tps_4k": 8.5,
+      "agg_tps_100k": 8.3,
+      "per_agent_tps_100k": 8.3
+    },
+    {
+      "chip": "Mac M5 (153 GB/s)",
+      "config": "Ours RHT-512 Compressed (9.86 GiB), b=1",
+      "batch": 1,
+      "agg_tps_4k": 11.6,
+      "per_agent_tps_4k": 11.6,
+      "agg_tps_100k": 11.1,
+      "per_agent_tps_100k": 11.1
+    },
+    {
+      "chip": "Mac M5 (153 GB/s)",
+      "config": "Ours Compressed + DFlash-2 2.8B (k=5, p=0.8), b=1",
+      "batch": 1,
+      "agg_tps_4k": 24.2,
+      "per_agent_tps_4k": 24.2,
+      "agg_tps_100k": 23.6,
+      "per_agent_tps_100k": 23.6
+    },
+    {
+      "chip": "Mac M5 (153 GB/s)",
+      "config": "Ours Compressed + Continuous Batching (7 agents)",
+      "batch": 7,
+      "agg_tps_4k": 80.9,
+      "per_agent_tps_4k": 11.6,
+      "agg_tps_100k": 62.0,
+      "per_agent_tps_100k": 8.9
+    },
+    {
+      "chip": "Mac M5 (153 GB/s)",
+      "config": "Ours Compressed + Batch=7 + DFlash-2 (7 agents)",
+      "batch": 7,
+      "agg_tps_4k": 169.6,
+      "per_agent_tps_4k": 24.2,
+      "agg_tps_100k": 144.6,
+      "per_agent_tps_100k": 20.7
+    },
+    {
+      "chip": "Mac M5 Pro (300 GB/s)",
+      "config": "Meta INT4 (13.38 GiB), b=1",
+      "batch": 1,
+      "agg_tps_4k": 16.7,
+      "per_agent_tps_4k": 16.7,
+      "agg_tps_100k": 16.2,
+      "per_agent_tps_100k": 16.2
+    },
+    {
+      "chip": "Mac M5 Pro (300 GB/s)",
+      "config": "Ours RHT-512 Compressed (9.86 GiB), b=1",
+      "batch": 1,
+      "agg_tps_4k": 22.7,
+      "per_agent_tps_4k": 22.7,
+      "agg_tps_100k": 21.7,
+      "per_agent_tps_100k": 21.7
+    },
+    {
+      "chip": "Mac M5 Pro (300 GB/s)",
+      "config": "Ours Compressed + DFlash-2 2.8B (k=5, p=0.8), b=1",
+      "batch": 1,
+      "agg_tps_4k": 47.5,
+      "per_agent_tps_4k": 47.5,
+      "agg_tps_100k": 46.4,
+      "per_agent_tps_100k": 46.4
+    },
+    {
+      "chip": "Mac M5 Pro (300 GB/s)",
+      "config": "Ours Compressed + Continuous Batching (7 agents)",
+      "batch": 7,
+      "agg_tps_4k": 158.6,
+      "per_agent_tps_4k": 22.7,
+      "agg_tps_100k": 121.7,
+      "per_agent_tps_100k": 17.4
+    },
+    {
+      "chip": "Mac M5 Pro (300 GB/s)",
+      "config": "Ours Compressed + Batch=7 + DFlash-2 (7 agents)",
+      "batch": 7,
+      "agg_tps_4k": 332.5,
+      "per_agent_tps_4k": 47.5,
+      "agg_tps_100k": 283.5,
+      "per_agent_tps_100k": 40.5
+    }
+  ]
+}

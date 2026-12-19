@@ -1,0 +1,7 @@
+torch
+transformers==5.27.1
+safetensors
+huggingface_hub
+numpy
+pyarrow
+tqdm

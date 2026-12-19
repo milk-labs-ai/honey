@@ -1,0 +1,7 @@
+# Checkpoint format and validation
+
+Current reference export: 12 `e8xe8-shard-XX-of-12.safetensors` files plus `e8xe8_manifest.json`. Quantized matrices are stored as `<prefix>.p2_int8`, `<prefix>.g_idx`, and `<prefix>.row_s`. Non-quantized text tensors are retained in BF16. Vision/projector tensors are skipped by the exporter. The manifest contains pinned upstream revision, adapter hash, merged adapter count, and a SHA-256 per shard. The compressed lattice coordinates are stored one int8 per original coordinate (plus gains/scales), rather than packed 50–56 bits per 16 coordinates. Consequently the actual file size is larger than the theoretical packed representation. For a 512-column matrix, the coordinate and gain arrays alone require about 8.5 bits/weight; add row scales and other tensors separately.
+
+The proposed 3.125–3.5 bits/weight packing uses fixed-width lattice ranking, which is not implemented by the exported reference codec. Do not market the projection as a measured result. The current streaming loader computes top-k logits for one token, and is a sanity check rather than a complete generative benchmark. The `--verify-clean-setup` partial-layer smoke is only a mechanics check: valid token IDs do not establish meaningful responses.
+
+The training recipe uses a local copy of FineSwarms-Math and supplied row-index splits. It was instrumented for the original research workspace; those log hooks and dataset path assumptions need a portable replay before independent training reproduction can be claimed.
