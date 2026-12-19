@@ -301,7 +301,16 @@ class FastE8Linear(torch.nn.Module):
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
         x_rot = fwht_block(x.float() * self.signs.float(), block_size=self.block_size).to(x.dtype)
-        w_rot = self._w_rot_cache if self._w_rot_cache is not None else self._reconstruct_w_rot(x.dtype)
-        if w_rot.dtype != x_rot.dtype:
-            w_rot = w_rot.to(x_rot.dtype)
-        return F.linear(x_rot, w_rot)
+        if self._w_rot_cache is not None:
+            return F.linear(x_rot, self._w_rot_cache.to(x_rot.dtype))
+        rows, cols = self.p2_int8.shape
+        stride = max(1, (8 * 1024 * 1024) // cols)
+        outputs = []
+        for start in range(0, rows, stride):
+            end = min(start+stride, rows)
+            p = self.p2_int8[start:end].float().reshape(-1, 16) * 0.5
+            pr = p.square().sum(dim=-1, keepdim=True).clamp(min=1e-8).sqrt()
+            gain = (self.cb[self.g_idx[start:end].long().reshape(-1)] * 4.0).unsqueeze(-1)
+            w = (p * (gain / pr)).reshape(end-start, cols) * self.row_s[start:end].float().unsqueeze(-1)
+            outputs.append(F.linear(x_rot, w.to(x_rot.dtype)))
+        return torch.cat(outputs, dim=-1)
