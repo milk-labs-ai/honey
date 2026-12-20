@@ -64,6 +64,19 @@ Honey uses a rank-16 attention-only LoRA trained for 40 steps on [FineSwarms-Mat
 
 The merged, re-quantized release has no reported held-out perplexity here. Exact packing preserves the quantized tensors and does not measure model quality.
 
+## Direct comparison with Meta BF16 (text-only pilot)
+
+| Metric | Meta BF16 | Released Honey | Change |
+|---|---:|---:|---:|
+| Perplexity (lower is better) | 9.3003 | 9.8115 | +5.50% |
+| Next-token top-1 accuracy | 53.94% | 52.60% | −1.33 percentage points |
+
+Both models were evaluated on the same 3,072 next-token targets in 32 evenly spaced 128-token windows from the WikiText-2 raw test split, with the first 32 tokens of each window used as conditioning context. The evaluation used all 52 text layers, identical token IDs and FP32 arithmetic on an NVIDIA A100 80 GB. Meta weights were BF16; Honey weights were decoded from the released packed checkpoint with its merged adapter. Top-1 predictions agreed on 86.56% of targets. The paired window-bootstrap 95% interval for the increase in perplexity was +3.31% to +7.92%.
+
+This measures the combined effect of the released quantization and fine-tuning on a short-context language-modeling sample. It is not a general reasoning, coding, multimodal or official INT4 accuracy comparison. The separate 57% disk reduction from packing the existing E8 representation added no quantization error.
+
+Checkpoint revisions: Meta `4bc2b4050e6e7ea0d989131dbe55d7eb5b1a72aa`; Honey `7698363c2cfba38bbfa19438ca61043409a7cdb6`. Dataset: [WikiText-2 raw test](https://huggingface.co/datasets/Salesforce/wikitext). Token-window SHA-256: `35cb71d9fa9690557bc5a7eb0be7db2c3f819a22fc532bfc6a8b9913a4bdf5d8`.
+
 ## Packed CPU quickstart
 
 The checkpoint requires the Honey runtime. The upstream configuration still lists a vision architecture, but this release accepts raw text only. The image encoder and projector are absent. Use the custom loader below. The attention adapter is already merged, so leave `swarm_lora.safetensors` unloaded.
