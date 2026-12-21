@@ -13,11 +13,13 @@ Honey is a text-only build of [Meta Muse-Glimmer-1.5-30B](https://huggingface.co
 
 | Runtime | Weights | Start here |
 |---|---|---|
-| Ollama or llama.cpp | 15.86 GiB GGUF | [Convert E8 locally](docs/RUNTIMES.md#build-the-gguf), then run it. |
+| Ollama or llama.cpp | [15.86 GiB GGUF](https://huggingface.co/milk-labs/Honey-30B-Muse-Glimmer-1.5-GGUF) | [Download and run](docs/RUNTIMES.md#download-the-gguf). No conversion needed. |
 | MLX-LM with the Honey loader | [12.50 GiB E8](https://huggingface.co/milk-labs/Honey-30B-Muse-Glimmer-1.5-E8) | [MLX setup](docs/RUNTIMES.md#mlx). Tested on Linux CPU. Apple silicon is experimental. |
 | PyTorch reference | Same E8 release | [Linux CPU quickstart](#packed-cpu-quickstart) |
 
-For the original E8 weights, use a Honey loader from this repo. For Ollama and llama.cpp, build the separate GGUF. It adds a lossy quantization step and can produce different outputs. Each version already includes the attention adapter. The size and evaluation tables below refer to E8.
+**Why does Hugging Face show 12B for E8 and 28B for GGUF?** Both releases contain the same 27.855B-parameter text model. The 30B name comes from the original multimodal model. The Hub counts 11.97 billion stored values in E8 because groups of 16 weights share a compressed code. The GGUF metadata describes the full matrix dimensions.
+
+The GGUF is larger because it converts the E8 weights to a format supported by more runtimes. This additional quantization can change outputs. Each version already includes the attention adapter. The size and evaluation tables below refer to E8.
 
 ## Model
 
