@@ -1,6 +1,6 @@
 # Experimental Mac M5 research scripts
 
-These scripts target the separate unpacked research format. The historical 10.20 GiB figure was a projection. No Apple Silicon throughput or RAM measurement has been verified here. For the published packed checkpoint, use the [tested Linux CPU instructions](../README.md#packed-cpu-quickstart).
+These scripts target the separate unpacked research format. The historical 10.20 GiB figure was a projection. No Apple Silicon throughput or RAM measurement has been verified here. For the published packed checkpoint, use the [Honey MLX loader](../docs/RUNTIMES.md#mlx) or the [Linux CPU reference](../README.md#packed-cpu-quickstart).
 
 ## 1. Verified Checksums
 - `checkpoints/Muse-Glimmer-1.5-30B-swarm-lora/swarm_lora.safetensors`

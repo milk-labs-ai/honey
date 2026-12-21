@@ -1,0 +1,4 @@
+FROM ./Honey-30B-Q4_0.gguf
+TEMPLATE """{{ .Prompt }}"""
+PARAMETER num_ctx 512
+PARAMETER temperature 0
